@@ -1,1 +1,41 @@
-
+title: Encoded PowerShell Spawned via Microsoft Office
+id: 9b4c7a12-5e8d-4f3a-b2c1-7d8e9f0a1b2c
+status: test
+description: Detects powershell.exe or pwsh.exe spawned by WINWORD.EXE, EXCEL.EXE, or POWERPNT.EXE using an encoded command flag.
+author: Ashan Weerasinghe
+date: 2026-12-29
+references:
+    - https://attack.mitre.org/techniques/T1566/001/
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1027/010/
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith:
+            - '\WINWORD.EXE'
+            - '\EXCEL.EXE'
+            - '\POWERPNT.EXE'
+    selection_child:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_enc:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -encodedcommand '
+            - ' -ec '
+            - ' -e '
+    condition: selection_parent and selection_child and selection_enc
+falsepositives:
+    - Legitimate enterprise macros, mail-merge add-ins, or automated document-generation scripts invoking encoded PowerShell.
+    - Admin-approved test runs or red-team simulations.
+level: high
+tags:
+    - attack.initial_access
+    - attack.t1566.001
+    - attack.execution
+    - attack.t1059.001
+    - attack.defense_evasion
+    - attack.t1027.010
