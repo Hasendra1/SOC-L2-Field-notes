@@ -1,1 +1,24 @@
-
+title: Remote Service Installation Seed (PsExec-Style)
+id: 7c1d9e44-2b6a-4f18-8a33-5d9e2c1b4a6f
+status: test
+description: Captures Windows service creation indicators used as one leg of a cross-host remote execution correlation chain.
+author: Ashan Weerasinghe
+date: 2026-12-29
+references:
+    - https://attack.mitre.org/tactics/TA0002/
+    - https://attack.mitre.org/tactics/TA0008/
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7045
+        ServiceName|contains:
+            - 'PSEXESVC'
+    condition: selection
+falsepositives:
+    - Authorized administrative deployment tools.
+level: medium
+tags:
+    - attack.execution
+    - attack.lateral_movement
